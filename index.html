@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大学城美食地图 — 专属大学生的美食指南</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #FF6B35;
+      --primary-dark: #E8521A;
+      --primary-light: #FFF0EB;
+      --green: #00B894;
+      --blue: #0984E3;
+      --purple: #6C5CE7;
+      --yellow: #F9CA24;
+      --red: #E74C3C;
+      --bg: #F7F8FA;
+      --card: #FFFFFF;
+      --text: #2D3436;
+      --muted: #636E72;
+      --border: #E2E6EA;
+      --shadow: 0 2px 12px rgba(0,0,0,0.07);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,0.14);
+      --r: 12px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ========== HEADER ========== */
+    .header {
+      position: sticky; top: 0; z-index: 900;
+      background: white;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.1);
+    }
+    .header-inner {
+      max-width: 1440px; margin: 0 auto;
+      padding: 0 28px;
+      height: 62px;
+      display: flex; align-items: center; gap: 20px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 8px;
+      font-weight: 800; font-size: 17px; color: var(--primary);
+      text-decoration: none; white-space: nowrap; flex-shrink: 0;
+    }
+    .logo-icon { font-size: 22px; }
+
+    /* University selector */
+    .univ-wrap { position: relative; flex-shrink: 0; }
+    .univ-btn {
+      display: flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 8px;
+      border: 1.5px solid var(--border); background: var(--bg);
+      cursor: pointer; font-size: 13px; font-weight: 600;
+      transition: all .2s; color: var(--text);
+    }
+    .univ-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .univ-btn .arrow { font-size: 10px; transition: transform .2s; }
+    .univ-btn.open .arrow { transform: rotate(180deg); }
+    .univ-dropdown {
+      position: absolute; top: calc(100% + 6px); left: 0;
+      background: white; border-radius: var(--r);
+      box-shadow: var(--shadow-lg); min-width: 200px;
+      padding: 6px; display: none; z-index: 999;
+      animation: fadeIn .15s ease;
+    }
+    .univ-dropdown.show { display: block; }
+    .univ-opt {
+      padding: 9px 14px; border-radius: 8px;
+      cursor: pointer; font-size: 13px;
+      display: flex; align-items: center; gap: 8px;
+      transition: background .15s;
+    }
+    .univ-opt:hover { background: var(--primary-light); color: var(--primary); }
+    .univ-opt.active { background: var(--primary-light); color: var(--primary); font-weight: 700; }
+
+    /* Search */
+    .search-bar {
+      flex: 1;
+      display: flex; align-items: center; gap: 8px;
+      background: var(--bg); border: 1.5px solid var(--border);
+      border-radius: 24px; padding: 8px 16px;
+      transition: all .2s;
+    }
+    .search-bar:focus-within {
+      border-color: var(--primary); background: white;
+      box-shadow: 0 0 0 3px rgba(255,107,53,.12);
+    }
+    .search-bar input {
+      border: none; background: transparent; flex: 1;
+      font-size: 14px; outline: none; color: var(--text);
+    }
+    .search-bar input::placeholder { color: #b0b7be; }
+    .search-icon { color: var(--muted); font-size: 15px; flex-shrink: 0; }
+
+    .view-toggle {
+      display: flex; gap: 4px; background: var(--bg);
+      border: 1.5px solid var(--border); border-radius: 8px; padding: 3px;
+    }
+    .view-btn {
+      padding: 5px 12px; border-radius: 6px; border: none;
+      background: transparent; cursor: pointer; font-size: 13px;
+      transition: all .2s; color: var(--muted);
+    }
+    .view-btn.active { background: white; color: var(--primary); box-shadow: var(--shadow); font-weight: 600; }
+
+    .header-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--purple));
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 14px; cursor: pointer; flex-shrink: 0;
+    }
+
+    /* ========== HERO ========== */
+    .hero {
+      background: linear-gradient(135deg, #FF6B35 0%, #FF4500 60%, #D63100 100%);
+      color: white; padding: 36px 28px 0;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute;
+      width: 500px; height: 500px; border-radius: 50%;
+      background: rgba(255,255,255,.06);
+      top: -200px; right: -100px;
+    }
+    .hero-inner {
+      max-width: 1440px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1.4fr; gap: 40px; align-items: end;
+    }
+    .hero-left h1 {
+      font-size: 38px; font-weight: 800; line-height: 1.2;
+      margin-bottom: 10px;
+    }
+    .hero-left p { font-size: 15px; opacity: .88; margin-bottom: 24px; line-height: 1.7; }
+    .hero-stats { display: flex; gap: 28px; margin-bottom: 28px; }
+    .stat-num { font-size: 28px; font-weight: 800; }
+    .stat-label { font-size: 11px; opacity: .8; margin-top: 1px; }
+    .scenario-btns { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 24px; }
+    .scene-btn {
+      background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.3);
+      color: white; border-radius: 20px; padding: 6px 15px;
+      font-size: 13px; cursor: pointer; transition: all .2s;
+      backdrop-filter: blur(8px);
+    }
+    .scene-btn:hover, .scene-btn.active {
+      background: white; color: var(--primary); border-color: white;
+    }
+
+    /* ========== MAP ========== */
+    .map-container {
+      border-radius: 16px 16px 0 0; overflow: hidden;
+      height: 380px; position: relative; background: #E8F0E8;
+      box-shadow: 0 -4px 20px rgba(0,0,0,.12);
+    }
+    #campusMap {
+      width: 100%; height: 100%;
+      display: block;
+    }
+    .map-legend {
+      position: absolute; bottom: 12px; left: 12px;
+      background: rgba(255,255,255,.92); border-radius: 10px;
+      padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px;
+      backdrop-filter: blur(6px); box-shadow: var(--shadow);
+    }
+    .legend-item { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text); }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .map-tip {
+      position: absolute; top: 12px; right: 12px;
+      background: rgba(255,255,255,.9); border-radius: 8px;
+      padding: 6px 12px; font-size: 12px; color: var(--muted);
+      backdrop-filter: blur(6px); box-shadow: var(--shadow);
+    }
+
+    /* Pin tooltip */
+    .map-tooltip {
+      position: absolute; display: none;
+      background: white; border-radius: 10px;
+      padding: 10px 14px; box-shadow: var(--shadow-lg);
+      min-width: 160px; z-index: 200; pointer-events: none;
+    }
+    .map-tooltip.show { display: block; }
+    .map-tooltip h4 { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .map-tooltip p { font-size: 11px; color: var(--muted); }
+    .map-tooltip .tt-rating { color: var(--primary); font-weight: 700; font-size: 12px; margin-top: 4px; }
+
+    /* ========== MAIN LAYOUT ========== */
+    .main-wrap {
+      max-width: 1440px; margin: 0 auto;
+      padding: 24px 28px 40px;
+      display: grid; grid-template-columns: 1fr 320px; gap: 24px;
+    }
+
+    /* ========== FILTER BAR ========== */
+    .filter-bar {
+      background: white; border-radius: var(--r);
+      padding: 16px 20px; box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .filter-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .filter-row + .filter-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .filter-label { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; min-width: 36px; }
+    .filter-chip {
+      padding: 5px 14px; border-radius: 20px; font-size: 13px;
+      border: 1.5px solid var(--border); background: white;
+      cursor: pointer; transition: all .18s; color: var(--text);
+    }
+    .filter-chip:hover { border-color: var(--primary); color: var(--primary); }
+    .filter-chip.active {
+      background: var(--primary); border-color: var(--primary);
+      color: white; font-weight: 600;
+    }
+    .filter-chip.green.active { background: var(--green); border-color: var(--green); }
+    .filter-chip.blue.active { background: var(--blue); border-color: var(--blue); }
+
+    .sort-row { display: flex; align-items: center; gap: 10px; }
+    .sort-select {
+      padding: 5px 10px; border-radius: 8px; border: 1.5px solid var(--border);
+      font-size: 13px; background: white; cursor: pointer; color: var(--text);
+    }
+    .result-count { font-size: 13px; color: var(--muted); margin-left: auto; }
+
+    /* ========== RESTAURANT CARDS ========== */
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+    }
+    .rest-card {
+      background: white; border-radius: var(--r);
+      box-shadow: var(--shadow); overflow: hidden;
+      cursor: pointer; transition: all .25s;
+      border: 1.5px solid transparent;
+    }
+    .rest-card:hover {
+      transform: translateY(-3px); box-shadow: var(--shadow-lg);
+      border-color: var(--primary);
+    }
+    .rest-card.highlighted {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255,107,53,.2);
+    }
+    .card-img {
+      height: 130px; position: relative; overflow: hidden;
+      background: linear-gradient(135deg, #f5e6d0, #f0d5b0);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 52px;
+    }
+    .card-discount-badge {
+      position: absolute; top: 8px; right: 8px;
+      background: var(--primary); color: white;
+      font-size: 11px; font-weight: 700;
+      padding: 3px 8px; border-radius: 6px;
+    }
+    .card-body { padding: 12px 14px; }
+    .card-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .card-meta {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 12px; color: var(--muted); margin-bottom: 8px;
+    }
+    .card-rating { color: var(--primary); font-weight: 700; font-size: 13px; }
+    .card-price { color: var(--green); font-weight: 600; }
+    .card-distance { color: var(--blue); }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+    .tag {
+      font-size: 11px; padding: 2px 8px; border-radius: 4px;
+      font-weight: 500;
+    }
+    .tag-student { background: #FFF0EB; color: var(--primary); }
+    .tag-warning { background: #FEF9E7; color: #E67E22; }
+    .tag-green { background: #E8F8F5; color: var(--green); }
+    .tag-blue { background: #EBF5FB; color: var(--blue); }
+    .tag-purple { background: #F5EEF8; color: var(--purple); }
+
+    .no-results {
+      grid-column: 1/-1; text-align: center; padding: 60px 20px;
+      color: var(--muted); font-size: 15px;
+    }
+    .no-results .nr-icon { font-size: 48px; margin-bottom: 12px; }
+
+    /* ========== SIDEBAR ========== */
+    .sidebar { display: flex; flex-direction: column; gap: 20px; }
+    .sidebar-card {
+      background: white; border-radius: var(--r);
+      box-shadow: var(--shadow); padding: 18px 16px;
+    }
+    .sidebar-title {
+      font-size: 15px; font-weight: 800;
+      margin-bottom: 14px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .sidebar-title .stitle-icon { font-size: 16px; }
+
+    /* Ranking list */
+    .rank-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid var(--border);
+      cursor: pointer; transition: background .15s;
+    }
+    .rank-item:last-child { border-bottom: none; }
+    .rank-item:hover { background: var(--primary-light); margin: 0 -16px; padding: 9px 16px; border-radius: 8px; border-bottom: none; }
+    .rank-num {
+      width: 22px; height: 22px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; flex-shrink: 0;
+    }
+    .rank-num.gold { background: #FFD700; color: #7D5A00; }
+    .rank-num.silver { background: #C0C0C0; color: #555; }
+    .rank-num.bronze { background: #CD7F32; color: white; }
+    .rank-num.normal { background: var(--bg); color: var(--muted); }
+    .rank-info { flex: 1; min-width: 0; }
+    .rank-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rank-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .rank-score { font-size: 13px; font-weight: 700; color: var(--primary); flex-shrink: 0; }
+
+    /* Deals */
+    .deal-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px; border-radius: 10px; margin-bottom: 8px;
+      background: var(--primary-light); cursor: pointer;
+      transition: all .2s;
+    }
+    .deal-item:hover { transform: translateX(4px); }
+    .deal-item:last-child { margin-bottom: 0; }
+    .deal-emoji { font-size: 28px; flex-shrink: 0; }
+    .deal-name { font-size: 13px; font-weight: 700; }
+    .deal-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .deal-badge {
+      margin-left: auto; background: var(--primary); color: white;
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* Scenario */
+    .scene-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .scene-card {
+      border-radius: 10px; padding: 12px 10px;
+      cursor: pointer; text-align: center; transition: all .2s;
+      border: 1.5px solid var(--border);
+    }
+    .scene-card:hover { border-color: var(--primary); background: var(--primary-light); }
+    .scene-card .sc-icon { font-size: 24px; margin-bottom: 4px; }
+    .scene-card .sc-name { font-size: 12px; font-weight: 600; color: var(--text); }
+    .scene-card .sc-desc { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    /* ========== MODAL ========== */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(0,0,0,.5); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.show { display: flex; animation: fadeIn .2s ease; }
+    .modal {
+      background: white; border-radius: 20px;
+      max-width: 640px; width: 100%; max-height: 88vh;
+      overflow-y: auto; box-shadow: var(--shadow-lg);
+      animation: slideUp .25s ease;
+    }
+    .modal-hero {
+      height: 200px; display: flex; align-items: center; justify-content: center;
+      font-size: 80px; background: linear-gradient(135deg, #f5e6d0, #f0d5b0);
+      position: relative;
+    }
+    .modal-close {
+      position: absolute; top: 14px; right: 14px;
+      width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(255,255,255,.8); border: none; font-size: 16px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(4px); transition: all .2s;
+    }
+    .modal-close:hover { background: white; }
+    .modal-body { padding: 22px 24px 28px; }
+    .modal-name { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+    .modal-meta {
+      display: flex; flex-wrap: wrap; gap: 14px;
+      font-size: 14px; color: var(--muted); margin-bottom: 16px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .modal-meta span { display: flex; align-items: center; gap: 4px; }
+    .modal-section { margin-bottom: 18px; }
+    .modal-section-title {
+      font-size: 14px; font-weight: 700; margin-bottom: 10px;
+      color: var(--text);
+    }
+    .modal-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .menu-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .menu-item {
+      padding: 10px 12px; background: var(--bg); border-radius: 8px;
+      font-size: 13px; font-weight: 500; display: flex; justify-content: space-between;
+      align-items: center;
+    }
+    .menu-price { color: var(--primary); font-weight: 700; }
+    .reviews-list { display: flex; flex-direction: column; gap: 10px; }
+    .review-item {
+      background: var(--bg); border-radius: 10px; padding: 12px;
+    }
+    .review-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .review-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700; color: white;
+    }
+    .review-user { font-size: 13px; font-weight: 600; }
+    .review-school { font-size: 11px; color: var(--muted); }
+    .review-stars { color: #FFD700; font-size: 12px; margin-left: auto; }
+    .review-text { font-size: 13px; color: var(--text); line-height: 1.6; }
+    .modal-discount {
+      background: linear-gradient(135deg, var(--primary-light), #FFE8D6);
+      border-radius: 12px; padding: 14px 16px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .discount-icon { font-size: 28px; }
+    .discount-text { flex: 1; }
+    .discount-title { font-size: 14px; font-weight: 700; color: var(--primary); }
+    .discount-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .discount-use {
+      background: var(--primary); color: white;
+      border: none; border-radius: 8px; padding: 8px 16px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: all .2s; white-space: nowrap;
+    }
+    .discount-use:hover { background: var(--primary-dark); }
+    .modal-actions {
+      display: flex; gap: 10px; margin-top: 18px;
+    }
+    .btn-outline {
+      flex: 1; padding: 11px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: white;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      transition: all .2s; color: var(--text);
+    }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-filled {
+      flex: 1; padding: 11px; border-radius: 10px;
+      border: none; background: var(--primary); color: white;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-filled:hover { background: var(--primary-dark); }
+
+    /* ========== FOOTER ========== */
+    .footer {
+      background: var(--text); color: rgba(255,255,255,.6);
+      text-align: center; padding: 24px;
+      font-size: 13px; line-height: 1.8;
+    }
+    .footer a { color: rgba(255,255,255,.8); text-decoration: none; }
+    .footer strong { color: white; }
+
+    /* ========== ANIMATIONS ========== */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* ========== LIST VIEW ========== */
+    .list-view .cards-grid { grid-template-columns: 1fr; }
+    .list-view .rest-card { display: flex; }
+    .list-view .card-img { width: 130px; height: auto; min-height: 100px; flex-shrink: 0; font-size: 36px; border-radius: 0; }
+    .list-view .card-body { flex: 1; }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 1100px) {
+      .main-wrap { grid-template-columns: 1fr; }
+      .sidebar { display: grid; grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .map-container { display: none; }
+      .cards-grid { grid-template-columns: 1fr; }
+      .sidebar { display: flex; }
+      .hero-left h1 { font-size: 26px; }
+    }
+
+    /* Scroll bar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+<!-- ========== HEADER ========== -->
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <span class="logo-icon">🍜</span>
+      大学城美食地图
+    </a>
+
+    <!-- University Selector -->
+    <div class="univ-wrap">
+      <div class="univ-btn" id="univBtn">
+        <span>📍</span>
+        <span id="univName">南京大学</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="univ-dropdown" id="univDropdown">
+        <div class="univ-opt active" data-univ="南京大学" onclick="selectUniv(this)">🏛️ 南京大学（仙林校区）</div>
+        <div class="univ-opt" data-univ="南京师范大学" onclick="selectUniv(this)">📚 南京师范大学</div>
+        <div class="univ-opt" data-univ="南京财经大学" onclick="selectUniv(this)">💰 南京财经大学</div>
+        <div class="univ-opt" data-univ="南京邮电大学" onclick="selectUniv(this)">📡 南京邮电大学</div>
+        <div class="univ-opt" data-univ="南京医科大学" onclick="selectUniv(this)">🏥 南京医科大学</div>
+      </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="搜索餐厅名称、菜系、特色菜..." />
+    </div>
+
+    <!-- View Toggle -->
+    <div class="view-toggle">
+      <button class="view-btn active" id="gridViewBtn" onclick="setView('grid')">⊞ 卡片</button>
+      <button class="view-btn" id="listViewBtn" onclick="setView('list')">☰ 列表</button>
+    </div>
+
+    <div class="header-avatar">😊</div>
+  </div>
+</header>
+
+<!-- ========== HERO ========== -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <h1>发现你身边<br>的每一口美味</h1>
+      <p>专为南京仙林片区大学生打造的本地美食指南<br>解决「吃什么、去哪吃、吃得值」三大难题</p>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-num">200+</div>
+          <div class="stat-label">收录餐厅</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">5所</div>
+          <div class="stat-label">高校覆盖</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">1.2万</div>
+          <div class="stat-label">学生评价</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">98%</div>
+          <div class="stat-label">真实学生认证</div>
+        </div>
+      </div>
+      <div class="scenario-btns">
+        <button class="scene-btn active" onclick="filterScene(this,'all')">🍽️ 全部</button>
+        <button class="scene-btn" onclick="filterScene(this,'拼单')">👥 宿舍拼单</button>
+        <button class="scene-btn" onclick="filterScene(this,'约会')">💑 情侣约会</button>
+        <button class="scene-btn" onclick="filterScene(this,'夜宵')">🌙 深夜夜宵</button>
+        <button class="scene-btn" onclick="filterScene(this,'减脂')">🥗 健康减脂</button>
+        <button class="scene-btn" onclick="filterScene(this,'聚餐')">🎉 班级聚餐</button>
+      </div>
+    </div>
+
+    <!-- MAP -->
+    <div class="map-container" id="mapContainer">
+      <canvas id="campusMap"></canvas>
+      <div class="map-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#FF6B35"></div>快餐/简餐</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#E74C3C"></div>火锅/烧烤</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#27AE60"></div>粤菜/湘菜</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#9B59B6"></div>奶茶/饮品</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#3498DB"></div>日料/西餐</div>
+      </div>
+      <div class="map-tip">🖱️ 点击标记查看餐厅</div>
+      <div class="map-tooltip" id="mapTooltip">
+        <h4 id="tt-name">餐厅名</h4>
+        <p id="tt-cat">品类</p>
+        <div class="tt-rating" id="tt-rating">⭐ 4.8 · ¥25/人</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== MAIN ========== -->
+<div class="main-wrap" id="mainWrap">
+
+  <!-- LEFT COLUMN -->
+  <div id="leftCol">
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <div class="filter-row">
+        <span class="filter-label">品类</span>
+        <button class="filter-chip active" data-cat="all" onclick="filterCat(this)">全部</button>
+        <button class="filter-chip" data-cat="快餐" onclick="filterCat(this)">🍱 快餐简餐</button>
+        <button class="filter-chip" data-cat="火锅" onclick="filterCat(this)">🍲 火锅烧烤</button>
+        <button class="filter-chip" data-cat="粤菜" onclick="filterCat(this)">🥘 粤菜湘菜</button>
+        <button class="filter-chip" data-cat="小吃" onclick="filterCat(this)">🧆 小吃零食</button>
+        <button class="filter-chip" data-cat="奶茶" onclick="filterCat(this)">🧋 奶茶饮品</button>
+        <button class="filter-chip" data-cat="日料" onclick="filterCat(this)">🍣 日料西餐</button>
+        <button class="filter-chip" data-cat="粉面" onclick="filterCat(this)">🍜 粉面早餐</button>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">价格</span>
+        <button class="filter-chip green" data-price="all" onclick="filterPrice(this)">全部</button>
+        <button class="filter-chip green" data-price="1" onclick="filterPrice(this)">¥ 15元以下</button>
+        <button class="filter-chip green" data-price="2" onclick="filterPrice(this)">¥¥ 15-40元</button>
+        <button class="filter-chip green" data-price="3" onclick="filterPrice(this)">¥¥¥ 40元以上</button>
+        <span style="flex:1"></span>
+        <span class="filter-label">距离</span>
+        <button class="filter-chip blue" data-dist="all" onclick="filterDist(this)">不限</button>
+        <button class="filter-chip blue" data-dist="0.5" onclick="filterDist(this)">500m内</button>
+        <button class="filter-chip blue" data-dist="1" onclick="filterDist(this)">1km内</button>
+        <button class="filter-chip blue" data-dist="3" onclick="filterDist(this)">3km内</button>
+      </div>
+      <div class="filter-row sort-row">
+        <span class="filter-label">排序</span>
+        <select class="sort-select" id="sortSelect" onchange="applySortAndFilter()">
+          <option value="rating">评分最高</option>
+          <option value="distance">距离最近</option>
+          <option value="price_asc">价格从低到高</option>
+          <option value="price_desc">价格从高到低</option>
+          <option value="popular">最多评价</option>
+        </select>
+        <span class="result-count" id="resultCount">共 20 家餐厅</span>
+      </div>
+    </div>
+
+    <!-- Cards Grid -->
+    <div class="cards-grid" id="cardsGrid"></div>
+  </div>
+
+  <!-- RIGHT SIDEBAR -->
+  <div class="sidebar">
+    <!-- Rankings -->
+    <div class="sidebar-card">
+      <div class="sidebar-title">
+        <span class="stitle-icon">🏆</span> 性价比 TOP 10 榜单
+      </div>
+      <div id="rankingList"></div>
+    </div>
+
+    <!-- Today's Deals -->
+    <div class="sidebar-card">
+      <div class="sidebar-title">
+        <span class="stitle-icon">🎁</span> 今日学生专属特惠
+      </div>
+      <div id="dealsList"></div>
+    </div>
+
+    <!-- Scenarios -->
+    <div class="sidebar-card">
+      <div class="sidebar-title">
+        <span class="stitle-icon">✨</span> 场景化推荐
+      </div>
+      <div class="scene-grid">
+        <div class="scene-card" onclick="filterScene(null,'拼单')">
+          <div class="sc-icon">👥</div>
+          <div class="sc-name">宿舍拼单</div>
+          <div class="sc-desc">人均20元内</div>
+        </div>
+        <div class="scene-card" onclick="filterScene(null,'约会')">
+          <div class="sc-icon">💑</div>
+          <div class="sc-name">情侣约会</div>
+          <div class="sc-desc">环境好·有格调</div>
+        </div>
+        <div class="scene-card" onclick="filterScene(null,'减脂')">
+          <div class="sc-icon">🥗</div>
+          <div class="sc-name">健康减脂</div>
+          <div class="sc-desc">低卡健康餐</div>
+        </div>
+        <div class="scene-card" onclick="filterScene(null,'夜宵')">
+          <div class="sc-icon">🌙</div>
+          <div class="sc-name">深夜夜宵</div>
+          <div class="sc-desc">营业至凌晨</div>
+        </div>
+        <div class="scene-card" onclick="filterScene(null,'聚餐')">
+          <div class="sc-icon">🎉</div>
+          <div class="sc-name">班级聚餐</div>
+          <div class="sc-desc">大桌·包间可定</div>
+        </div>
+        <div class="scene-card" onclick="filterScene(null,'清真')">
+          <div class="sc-icon">☪️</div>
+          <div class="sc-name">清真餐厅</div>
+          <div class="sc-desc">清真认证</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Avoidance Guide -->
+    <div class="sidebar-card" style="background: linear-gradient(135deg,#FFF9F0,#FFF0EB);">
+      <div class="sidebar-title">⚠️ 避雷指南</div>
+      <div style="font-size:13px; color:var(--muted); line-height:1.8;">
+        <p>🚫 <strong style="color:var(--text)">价格虚高</strong>：标价低，实际份量极少</p>
+        <p>🚫 <strong style="color:var(--text)">等待超长</strong>：高峰期需排队45分钟+</p>
+        <p>🚫 <strong style="color:var(--text)">强制低消</strong>：人均实际>标价50%</p>
+        <p style="margin-top:10px; font-size:12px;">📣 以上信息均来自真实学生反馈，每月更新一次。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODAL ========== -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-hero" id="modalHero">
+      <span id="modalEmoji" style="font-size:80px">🍜</span>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+      <div id="modalDiscountBadge" style="position:absolute;top:14px;left:14px;background:var(--primary);color:white;font-size:12px;font-weight:700;padding:4px 12px;border-radius:8px;display:none;"></div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-name" id="modalName"></div>
+      <div class="modal-meta" id="modalMeta"></div>
+
+      <!-- Discount -->
+      <div class="modal-section" id="modalDiscountSec" style="display:none">
+        <div class="modal-section-title">🎁 学生专属优惠</div>
+        <div class="modal-discount">
+          <div class="discount-icon">🎫</div>
+          <div class="discount-text">
+            <div class="discount-title" id="discountTitle"></div>
+            <div class="discount-desc" id="discountDesc">出示此页面给店员即可享受优惠</div>
+          </div>
+          <button class="discount-use" onclick="alert('已为您开启核销页面，出示给店员即可！')">立即使用</button>
+        </div>
+      </div>
+
+      <!-- Tags -->
+      <div class="modal-section">
+        <div class="modal-section-title">🏷️ 学生标签</div>
+        <div class="modal-tags" id="modalTags"></div>
+      </div>
+
+      <!-- Menu -->
+      <div class="modal-section">
+        <div class="modal-section-title">🍽️ 招牌菜单</div>
+        <div class="menu-list" id="modalMenu"></div>
+      </div>
+
+      <!-- Reviews -->
+      <div class="modal-section">
+        <div class="modal-section-title">💬 学生真实评价</div>
+        <div class="reviews-list" id="modalReviews"></div>
+      </div>
+
+      <!-- Actions -->
+      <div class="modal-actions">
+        <button class="btn-outline" onclick="alert('已收藏！')">❤️ 收藏</button>
+        <button class="btn-outline" onclick="alert('拼单发起成功，快分享给室友吧！')">👥 发起拼单</button>
+        <button class="btn-filled" onclick="alert('正在跳转导航...')">🗺️ 导航前往</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== FOOTER ========== -->
+<footer class="footer">
+  <strong>大学城美食地图</strong> · 专属大学生的美食指南<br>
+  覆盖南京仙林片区 <a href="#">南京大学</a> · <a href="#">南京师范大学</a> · <a href="#">南京财经大学</a> · <a href="#">南京邮电大学</a> · <a href="#">南京医科大学</a><br>
+  <span style="margin-top:6px;display:block;font-size:11px">数据来自真实学生评价 · 拒绝商家刷榜 · 每月更新 © 2025 大学城美食地图</span>
+</footer>
+
+<script>
+// ===========================
+// DATA
+// ===========================
+const restaurants = [
+  {
+    id: 1, name: "稻香粤菜馆", emoji: "🍚", cat: "粤菜",
+    price: 22, priceLevel: 2, rating: 4.8, reviews: 1253,
+    distance: 0.3, mapX: 0.38, mapY: 0.42, color: "#27AE60",
+    university: "南京大学", address: "文苑路12号",
+    hours: "10:00-22:00", discount: "学生证9折",
+    tags: ["食堂平替", "性价比之王", "分量足"],
+    warnTags: [],
+    scenes: ["拼单", "减脂"],
+    desc: "地道家常菜，分量十足，价格亲民，是南大学生最爱的食堂平替。",
+    menu: ["白切鸡饭 ¥18", "红烧肉饭 ¥16", "炒青菜 ¥8", "番茄蛋汤 ¥6"],
+    reviews_data: [
+      { user: "南大·小林", school: "南京大学", stars: 5, color: "#FF6B35",
+        text: "性价比超高！红烧肉饭分量很足，18块能吃得很饱，比学校食堂好吃多了，已经回购无数次。" },
+      { user: "南财·阿珍", school: "南京财经大学", stars: 4, color: "#9B59B6",
+        text: "味道家常，口感不错，就是位置稍微有点远，骑车10分钟。" }
+    ]
+  },
+  {
+    id: 2, name: "辣都火锅城", emoji: "🍲", cat: "火锅",
+    price: 65, priceLevel: 3, rating: 4.6, reviews: 873,
+    distance: 0.8, mapX: 0.62, mapY: 0.35, color: "#E74C3C",
+    university: "南京财经大学", address: "仙林大道38号",
+    hours: "11:00-02:00", discount: "4人同行赠送一份毛肚",
+    tags: ["聚餐首选", "营业至凌晨", "锅底巴适"],
+    warnTags: ["高峰期排队长"],
+    scenes: ["聚餐", "夜宵"],
+    desc: "地道川味火锅，汤底浓郁鲜香，是毕业季聚餐和深夜夜宵的首选。4人以上可预订包间。",
+    menu: ["鸳鸯锅底 ¥38", "毛肚 ¥28", "鸭血 ¥15", "午餐肉 ¥18"],
+    reviews_data: [
+      { user: "南师大·小美", school: "南京师范大学", stars: 5, color: "#00B894",
+        text: "毕业聚餐在这里，超级满足！锅底很香，服务也好，包间提前预订就不用排队了！" },
+      { user: "医大·阿强", school: "南京医科大学", stars: 4, color: "#3498DB",
+        text: "味道很好，就是高峰期要等挺久的，建议提前订位。" }
+    ]
+  },
+  {
+    id: 3, name: "麻辣烫研究所", emoji: "🌶️", cat: "小吃",
+    price: 18, priceLevel: 2, rating: 4.7, reviews: 2104,
+    distance: 0.2, mapX: 0.25, mapY: 0.55, color: "#FF6B35",
+    university: "南京邮电大学", address: "灵山大道5号",
+    hours: "09:00-23:00", discount: "学生证享受8.5折",
+    tags: ["学生最爱", "可定制辣度", "单人友好"],
+    warnTags: [],
+    scenes: ["拼单", "减脂", "夜宵"],
+    desc: "自选蔬菜+肉类，按重量计费，清汤可选，健康减脂的同学也可以开心吃！",
+    menu: ["麻辣烫 约¥18起", "清汤麻辣烫 约¥16起", "加辣酱 ¥2", "加鸭血 ¥6"],
+    reviews_data: [
+      { user: "南大·小雯", school: "南京大学", stars: 5, color: "#6C5CE7",
+        text: "一个人吃饭首选！可以自己选料，控制辣度，清汤版本减脂也不怕，一周去三次！" },
+      { user: "南邮·大毛", school: "南京邮电大学", stars: 5, color: "#FF6B35",
+        text: "离宿舍超近，味道好，下课就能吃上，评价5000条是有道理的！" }
+    ]
+  },
+  {
+    id: 4, name: "一点点奶茶", emoji: "🧋", cat: "奶茶",
+    price: 14, priceLevel: 1, rating: 4.5, reviews: 3201,
+    distance: 0.1, mapX: 0.45, mapY: 0.28, color: "#9B59B6",
+    university: "南京大学", address: "仙林中心广场B1",
+    hours: "09:00-22:30", discount: "消费满30元赠中杯饮品",
+    tags: ["排队必点", "甜度可调", "性价比高"],
+    warnTags: ["高峰期排队15分钟+"],
+    scenes: ["拼单"],
+    desc: "仙林片区最受欢迎的奶茶品牌，珍珠奶绿和芋泥波波是必点单品，甜度按需调节。",
+    menu: ["珍珠奶绿 ¥13", "芋泥波波 ¥16", "多肉葡萄 ¥18", "抹茶拿铁 ¥15"],
+    reviews_data: [
+      { user: "南大·晓晓", school: "南京大学", stars: 5, color: "#6C5CE7",
+        text: "珍珠奶绿是我的精神支柱！每次复习完就要来一杯，已经成了学习的仪式感。" },
+      { user: "南财·小红", school: "南京财经大学", stars: 4, color: "#9B59B6",
+        text: "饮品味道很好，就是高峰期等的时间有点长，建议提前点好。" }
+    ]
+  },
+  {
+    id: 5, name: "沙县小吃快餐", emoji: "🥟", cat: "小吃",
+    price: 12, priceLevel: 1, rating: 4.3, reviews: 892,
+    distance: 0.4, mapX: 0.7, mapY: 0.6, color: "#FF6B35",
+    university: "南京医科大学", address: "经天路8号",
+    hours: "07:00-21:00", discount: "无",
+    tags: ["便宜管饱", "营业早"],
+    warnTags: ["装修简陋"],
+    scenes: ["拼单", "减脂"],
+    desc: "福建沙县小吃，蒸饺、拌面、炖罐是招牌，价格极其实惠，学生党省钱必备。",
+    menu: ["蒸饺 ¥6", "拌面 ¥6", "炖罐 ¥8", "蒸饺+拌面套餐 ¥10"],
+    reviews_data: [
+      { user: "医大·老王", school: "南京医科大学", stars: 4, color: "#3498DB",
+        text: "月底快没钱的时候来这里，10块钱吃到撑，真的是省钱神器！" },
+      { user: "南师大·小李", school: "南京师范大学", stars: 4, color: "#00B894",
+        text: "简单实惠，早餐来一碗拌面再加一个蒸饺，美滋滋。" }
+    ]
+  },
+  {
+    id: 6, name: "湘村小厨", emoji: "🌶️", cat: "粤菜",
+    price: 32, priceLevel: 2, rating: 4.7, reviews: 1102,
+    distance: 0.6, mapX: 0.3, mapY: 0.7, color: "#27AE60",
+    university: "南京邮电大学", address: "文苑路52号",
+    hours: "11:00-21:30", discount: "学生证减5元",
+    tags: ["辣味正宗", "湘菜风味", "聚餐好选择"],
+    warnTags: [],
+    scenes: ["聚餐", "约会"],
+    desc: "正宗湖南菜，辣椒炒肉是招牌，辣度够劲，很受湖南同学好评。环境整洁，适合聚餐。",
+    menu: ["辣椒炒肉 ¥28", "剁椒鱼头 ¥58", "毛氏红烧肉 ¥36", "农家小炒肉 ¥26"],
+    reviews_data: [
+      { user: "南邮·湘妹子", school: "南京邮电大学", stars: 5, color: "#FF6B35",
+        text: "作为一个湖南人，这里的辣椒炒肉让我找到了家的味道！辣度够，肉质嫩，完美！" },
+      { user: "南大·阿杰", school: "南京大学", stars: 4, color: "#6C5CE7",
+        text: "辣味十足，适合喜欢吃辣的同学，不能吃辣慎入。" }
+    ]
+  },
+  {
+    id: 7, name: "樱花日料", emoji: "🍣", cat: "日料",
+    price: 58, priceLevel: 3, rating: 4.9, reviews: 634,
+    distance: 1.2, mapX: 0.55, mapY: 0.72, color: "#3498DB",
+    university: "南京财经大学", address: "灵山大道88号",
+    hours: "11:30-21:00", discount: "生日当天9折",
+    tags: ["环境精致", "约会首选", "食材新鲜"],
+    warnTags: ["价格偏高"],
+    scenes: ["约会", "聚餐"],
+    desc: "精致日料餐厅，食材新鲜，寿司拼盘和刺身是招牌。环境温馨，是情侣约会、庆生的绝佳选择。",
+    menu: ["综合寿司拼盘 ¥68", "三文鱼刺身 ¥58", "北海道拉面 ¥38", "抹茶冰淇淋 ¥18"],
+    reviews_data: [
+      { user: "南财·情侣档", school: "南京财经大学", stars: 5, color: "#9B59B6",
+        text: "和男朋友的一周年纪念日来这里，环境超级好，服务贴心，还送了蛋糕！强烈推荐约会！" },
+      { user: "南大·美食博主", school: "南京大学", stars: 5, color: "#6C5CE7",
+        text: "食材很新鲜，三文鱼刺身厚切而且不腥，综合寿司拼盘很值！" }
+    ]
+  },
+  {
+    id: 8, name: "老妈牛肉粉", emoji: "🍜", cat: "粉面",
+    price: 15, priceLevel: 1, rating: 4.6, reviews: 1876,
+    distance: 0.3, mapX: 0.18, mapY: 0.38, color: "#FF6B35",
+    university: "南京大学", address: "文苑路3号",
+    hours: "07:00-14:00 17:00-21:00", discount: "学生证加一个卤蛋",
+    tags: ["早餐神器", "汤底鲜美", "性价比高"],
+    warnTags: ["下午不营业"],
+    scenes: ["减脂", "拼单"],
+    desc: "贵州风味牛肉粉，汤头用牛骨熬制数小时，清爽鲜美。一大碗只要15元，早餐最爱！",
+    menu: ["原味牛肉粉 ¥15", "加辣牛肉粉 ¥15", "酸辣粉 ¥13", "卤蛋 ¥2"],
+    reviews_data: [
+      { user: "南大·小天", school: "南京大学", stars: 5, color: "#FF6B35",
+        text: "早上8点赶去上课前来一碗，整个人都精神了！汤底超鲜，牛肉很嫩，15块吃得超满足！" },
+      { user: "南师大·小芳", school: "南京师范大学", stars: 4, color: "#00B894",
+        text: "汤底很香，就是下午不营业，只能早上或晚上去，时间有点限制。" }
+    ]
+  },
+  {
+    id: 9, name: "披萨工坊·手工", emoji: "🍕", cat: "日料",
+    price: 45, priceLevel: 3, rating: 4.4, reviews: 451,
+    distance: 1.5, mapX: 0.78, mapY: 0.48, color: "#3498DB",
+    university: "南京师范大学", address: "仙林商业街C区",
+    hours: "11:00-22:00", discount: "学生9折+免费加芝士",
+    tags: ["手工现做", "外卖快", "聚会神器"],
+    warnTags: [],
+    scenes: ["拼单", "聚餐", "约会"],
+    desc: "手工现做披萨，厚底脆底均有，芝士拉丝效果超级好。支持外卖，宿舍聚会首选。",
+    menu: ["玛格丽特披萨 ¥38", "培根芝士披萨 ¥48", "榴莲披萨 ¥52", "可乐 ¥5"],
+    reviews_data: [
+      { user: "南师大·舍长", school: "南京师范大学", stars: 5, color: "#9B59B6",
+        text: "宿舍聚会必叫！点了两个12寸，四个人吃得很爽，外卖速度也快，还热乎的！" },
+      { user: "医大·大吃", school: "南京医科大学", stars: 4, color: "#3498DB",
+        text: "披萨味道不错，就是学生优惠要出示学生证才有，记得带好。" }
+    ]
+  },
+  {
+    id: 10, name: "烤鱼传说", emoji: "🐟", cat: "火锅",
+    price: 50, priceLevel: 3, rating: 4.5, reviews: 728,
+    distance: 0.9, mapX: 0.48, mapY: 0.6, color: "#E74C3C",
+    university: "南京医科大学", address: "仙林大道11号",
+    hours: "11:30-23:00", discount: "周一到周四学生8折",
+    tags: ["网红打卡", "烤鱼一绝", "夜宵佳选"],
+    warnTags: ["周末人多"],
+    scenes: ["聚餐", "夜宵", "约会"],
+    desc: "万州风格烤鱼，炭火烤制后加入各式配菜，香辣四溢，是仙林夜宵打卡地。",
+    menu: ["草鱼(小) ¥48", "草鱼(大) ¥68", "加豆腐 ¥8", "加宽粉 ¥6"],
+    reviews_data: [
+      { user: "医大·小强", school: "南京医科大学", stars: 5, color: "#3498DB",
+        text: "周一打折来吃，8折超划算！烤鱼香气十足，配上啤酒，夜宵完美！" },
+      { user: "南邮·阿鱼", school: "南京邮电大学", stars: 4, color: "#FF6B35",
+        text: "网上推荐来的，没失望！就是周末人很多要等，建议平时来。" }
+    ]
+  },
+  {
+    id: 11, name: "果然是你·鲜果茶", emoji: "🥤", cat: "奶茶",
+    price: 16, priceLevel: 2, rating: 4.6, reviews: 1543,
+    distance: 0.2, mapX: 0.35, mapY: 0.2, color: "#9B59B6",
+    university: "南京师范大学", address: "南师大南门对面",
+    hours: "10:00-22:00", discount: "买3送1",
+    tags: ["水果新鲜", "颜值高", "宿舍必备"],
+    warnTags: [],
+    scenes: ["拼单"],
+    desc: "主打现切鲜果茶，当日水果现剪现打，无添加，减脂期的同学也可以放心喝。",
+    menu: ["草莓果冻茶 ¥19", "芒果奶冻 ¥18", "杨枝甘露 ¥16", "西瓜汁 ¥12"],
+    reviews_data: [
+      { user: "南师大·小糖", school: "南京师范大学", stars: 5, color: "#00B894",
+        text: "每天下课必打卡！草莓果冻茶里面草莓是真实的，不是那种很假的，喝起来超爽！" },
+      { user: "南大·健身哥", school: "南京大学", stars: 5, color: "#6C5CE7",
+        text: "减脂期也可以喝，选无糖版本，清爽好喝，新鲜水果加分！" }
+    ]
+  },
+  {
+    id: 12, name: "肥仔快餐·米饭专门", emoji: "🍱", cat: "快餐",
+    price: 17, priceLevel: 2, rating: 4.4, reviews: 2301,
+    distance: 0.15, mapX: 0.6, mapY: 0.22, color: "#FF6B35",
+    university: "南京大学", address: "南大北门对面",
+    hours: "10:30-21:30", discount: "学生套餐立减3元",
+    tags: ["快速出餐", "品类多", "离校近"],
+    warnTags: [],
+    scenes: ["拼单", "减脂"],
+    desc: "高效快餐，2分钟出餐，靠近南大北门，是下课急着吃饭的同学首选。套餐丰富，学生证享减3元。",
+    menu: ["学生套餐(主菜+饭+汤) ¥15", "鸡腿饭 ¥14", "排骨饭 ¥16", "素菜炒饭 ¥12"],
+    reviews_data: [
+      { user: "南大·赶时间", school: "南京大学", stars: 5, color: "#6C5CE7",
+        text: "下课10分钟赶去买，再10分钟赶回来，完全够！效率很高，是学生党救星！" },
+      { user: "南财·云云", school: "南京财经大学", stars: 4, color: "#9B59B6",
+        text: "套餐价格很实惠，分量适中，不会太饱也够吃，适合控食的同学。" }
+    ]
+  },
+  {
+    id: 13, name: "桂林米粉正宗馆", emoji: "🍜", cat: "粉面",
+    price: 13, priceLevel: 1, rating: 4.5, reviews: 1134,
+    distance: 0.5, mapX: 0.2, mapY: 0.65, color: "#FF6B35",
+    university: "南京医科大学", address: "经天路22号",
+    hours: "07:30-20:30", discount: "无",
+    tags: ["米粉正宗", "卤味丰富", "实惠"],
+    warnTags: [],
+    scenes: ["减脂", "拼单"],
+    desc: "老板来自桂林，汤底是真正的骨汤，卤料种类多，米粉劲道爽滑，早餐/午餐都合适。",
+    menu: ["桂林米粉 ¥13", "加卤蛋 ¥2", "加猪耳 ¥5", "加鸭脚 ¥6"],
+    reviews_data: [
+      { user: "医大·桂林人", school: "南京医科大学", stars: 5, color: "#3498DB",
+        text: "身为桂林人，这家完全没让我失望！汤底正宗，卤料入味，13块吃得很满足！" },
+      { user: "南邮·米粉控", school: "南京邮电大学", stars: 4, color: "#FF6B35",
+        text: "米粉很劲道，不是那种软烂的，喜欢！就是有时候排队，早点去比较好。" }
+    ]
+  },
+  {
+    id: 14, name: "夜来香烧烤吧", emoji: "🍢", cat: "火锅",
+    price: 35, priceLevel: 2, rating: 4.3, reviews: 987,
+    distance: 0.7, mapX: 0.8, mapY: 0.3, color: "#E74C3C",
+    university: "南京财经大学", address: "仙林大道商业街",
+    hours: "17:00-03:00", discount: "5串以上享9折",
+    tags: ["24小时可烤", "宵夜神器", "串串美味"],
+    warnTags: ["白天不营业"],
+    scenes: ["夜宵", "聚餐"],
+    desc: "仙林最受欢迎的夜宵烧烤，营业至凌晨3点，期末考试复习完来撸串再合适不过！",
+    menu: ["烤鸡翅 ¥6/个", "烤茄子 ¥4/份", "烤生蚝 ¥8/个", "烤牛肉串 ¥5/串"],
+    reviews_data: [
+      { user: "南财·夜猫子", school: "南京财经大学", stars: 5, color: "#9B59B6",
+        text: "期末复习完凌晨来吃烧烤是我们宿舍的传统！老板超好，烤鸡翅必吃！" },
+      { user: "医大·吃货", school: "南京医科大学", stars: 4, color: "#3498DB",
+        text: "夜宵来这里，一串一串撸着吃，配上啤酒，快乐加倍！" }
+    ]
+  },
+  {
+    id: 15, name: "清真牛肉面·马记", emoji: "🥩", cat: "粉面",
+    price: 20, priceLevel: 2, rating: 4.7, reviews: 543,
+    distance: 0.6, mapX: 0.42, mapY: 0.8, color: "#FF6B35",
+    university: "南京师范大学", address: "南师大西门",
+    hours: "08:00-20:00", discount: "大份加量不加价",
+    tags: ["清真认证", "牛肉香嫩", "汤浓味厚"],
+    warnTags: [],
+    scenes: ["减脂", "清真"],
+    desc: "正宗清真牛肉面，使用清真认证牛肉，汤底用牛骨熬制12小时，浓郁鲜香，是清真同学的放心之选。",
+    menu: ["清真牛肉面 ¥20", "牛肉拌面 ¥18", "加肉 ¥10", "牛骨汤 ¥5"],
+    reviews_data: [
+      { user: "南师大·阿里", school: "南京师范大学", stars: 5, color: "#00B894",
+        text: "清真认证，放心吃！牛肉又嫩又香，汤底不腻，一碗下肚整个人都暖了！" },
+      { user: "南大·穆穆", school: "南京大学", stars: 5, color: "#6C5CE7",
+        text: "仙林清真餐厅选项不多，这家质量超好，每次来都觉得很踏实，强烈推荐！" }
+    ]
+  },
+  {
+    id: 16, name: "东南亚风·椰汁炖鸡", emoji: "🥥", cat: "粤菜",
+    price: 38, priceLevel: 2, rating: 4.6, reviews: 611,
+    distance: 1.0, mapX: 0.67, mapY: 0.75, color: "#27AE60",
+    university: "南京医科大学", address: "灵山大道66号",
+    hours: "11:00-22:00", discount: "学生证赠饮品一杯",
+    tags: ["东南亚风味", "椰汁浓郁", "约会气氛好"],
+    warnTags: [],
+    scenes: ["约会", "聚餐"],
+    desc: "椰汁炖鸡是招牌，南洋风格装修，椰香浓郁，独特口感在仙林找不到第二家，约会必去。",
+    menu: ["椰汁炖鸡 ¥38", "叻沙汤面 ¥28", "咖喱炒饭 ¥22", "班兰蛋糕 ¥18"],
+    reviews_data: [
+      { user: "医大·旅行家", school: "南京医科大学", stars: 5, color: "#3498DB",
+        text: "吃了一口椰汁炖鸡，感觉瞬间去了东南亚！装修也有异域风情，约会来这里绝对加分！" },
+      { user: "南邮·小椰", school: "南京邮电大学", stars: 4, color: "#FF6B35",
+        text: "味道很特别，喜欢椰子的人一定要来！学生证赠饮品也很实惠。" }
+    ]
+  },
+  {
+    id: 17, name: "减脂轻食·绿野仙踪", emoji: "🥗", cat: "小吃",
+    price: 25, priceLevel: 2, rating: 4.4, reviews: 432,
+    distance: 0.4, mapX: 0.22, mapY: 0.42, color: "#27AE60",
+    university: "南京师范大学", address: "南师大南路7号",
+    hours: "10:00-20:00", discount: "每周五学生8折",
+    tags: ["低卡健康", "减脂好选择", "沙拉丰富"],
+    warnTags: [],
+    scenes: ["减脂", "约会"],
+    desc: "专为健身减脂学生设计，沙拉+低卡主食，卡路里标注清晰，颜值高，照相打卡的好去处。",
+    menu: ["健康沙拉碗 ¥25", "全麦三明治 ¥22", "水煮鸡胸沙拉 ¥28", "奇亚籽饮品 ¥15"],
+    reviews_data: [
+      { user: "南师大·健身妹", school: "南京师范大学", stars: 5, color: "#00B894",
+        text: "健身期间来这里，卡路里都标好了，吃得放心！沙拉新鲜，颜值超高，拍照上朋友圈！" },
+      { user: "南财·减脂中", school: "南京财经大学", stars: 4, color: "#9B59B6",
+        text: "口感没有重油重盐的好，但是真的健康，坚持吃体重确实在下降！" }
+    ]
+  },
+  {
+    id: 18, name: "北方饺子·暖心馆", emoji: "🥟", cat: "小吃",
+    price: 20, priceLevel: 2, rating: 4.5, reviews: 789,
+    distance: 0.8, mapX: 0.52, mapY: 0.45, color: "#FF6B35",
+    university: "南京大学", address: "学海路18号",
+    hours: "10:00-21:00", discount: "每周三学生满20减3",
+    tags: ["手工饺子", "北方风味", "温暖治愈"],
+    warnTags: [],
+    scenes: ["拼单", "约会"],
+    desc: "东北手工水饺，现包现煮，皮薄馅大，味道地道。南京的冬天来一碗，整个人都暖了。",
+    menu: ["鲅鱼饺子 ¥22", "猪肉白菜饺子 ¥18", "韭菜鸡蛋饺子 ¥16", "酸辣汤 ¥8"],
+    reviews_data: [
+      { user: "南大·北方人", school: "南京大学", stars: 5, color: "#6C5CE7",
+        text: "在南京吃到了家乡的味道！饺子皮薄馅足，蘸醋蒜吃，太治愈了，每次回家前都要来一顿。" },
+      { user: "南邮·饺子控", school: "南京邮电大学", stars: 4, color: "#FF6B35",
+        text: "鲅鱼饺子很好吃，在江苏也算少见，推荐！手工包的，有点耐心等。" }
+    ]
+  },
+  {
+    id: 19, name: "台湾鸡排·大大鸡", emoji: "🍗", cat: "快餐",
+    price: 18, priceLevel: 2, rating: 4.6, reviews: 1678,
+    distance: 0.25, mapX: 0.73, mapY: 0.55, color: "#FF6B35",
+    university: "南京医科大学", address: "医大东门",
+    hours: "11:00-22:00", discount: "学生证买二送一小食",
+    tags: ["炸得酥脆", "份量大", "下课必吃"],
+    warnTags: [],
+    scenes: ["拼单", "夜宵"],
+    desc: "台湾风格大鸡排，现点现炸，外酥里嫩，比脸还大的尺寸让人满足。配上地瓜球绝配！",
+    menu: ["原味大鸡排 ¥16", "蒜香大鸡排 ¥16", "辣味大鸡排 ¥18", "地瓜球 ¥6"],
+    reviews_data: [
+      { user: "医大·下课党", school: "南京医科大学", stars: 5, color: "#3498DB",
+        text: "下课就排队！鸡排炸得超脆，比脸还大，16块已经很值了。下课必吃！" },
+      { user: "南财·鸡排迷", school: "南京财经大学", stars: 5, color: "#FF6B35",
+        text: "每次骑车来专门吃，太好吃了！推荐蒜香口味，香到停不下来。" }
+    ]
+  },
+  {
+    id: 20, name: "深夜泡面·便利站", emoji: "🍝", cat: "小吃",
+    price: 10, priceLevel: 1, rating: 4.2, reviews: 2987,
+    distance: 0.05, mapX: 0.5, mapY: 0.5, color: "#FF6B35",
+    university: "各校",
+    address: "仙林各宿舍楼便利店",
+    hours: "24小时", discount: "无",
+    tags: ["24小时", "快速方便", "穷学生救星"],
+    warnTags: ["营养略低"],
+    scenes: ["夜宵", "拼单"],
+    desc: "熬夜复习的终极伴侣，仙林各便利店均有供应，凌晨3点的泡面是每个大学生的共同记忆。",
+    menu: ["合味道泡面 ¥6", "统一老坛酸菜牛肉面 ¥5", "旺旺仙贝 ¥3", "肉松饼 ¥4"],
+    reviews_data: [
+      { user: "全体大学生", school: "仙林五所大学", stars: 5, color: "#FF6B35",
+        text: "期末考试周，凌晨2点，泡面 = 生命之光！没有什么是一碗泡面解决不了的，如果有，那就两碗！" },
+      { user: "研究生·打工人", school: "南京大学", stars: 4, color: "#9B59B6",
+        text: "不是最好吃的，但永远是最及时的。大学生必备记忆。" }
+    ]
+  }
+];
+
+// ===========================
+// STATE
+// ===========================
+let currentCat = 'all';
+let currentPrice = 'all';
+let currentDist = 'all';
+let currentScene = 'all';
+let currentSort = 'rating';
+let currentView = 'grid';
+let searchQuery = '';
+let activeRestaurant = null;
+
+// ===========================
+// MAP DRAWING
+// ===========================
+const CAT_COLORS = {
+  '快餐': '#FF6B35', '火锅': '#E74C3C', '粤菜': '#27AE60',
+  '小吃': '#F39C12', '奶茶': '#9B59B6', '日料': '#3498DB', '粉面': '#E67E22'
+};
+
+function initMap() {
+  const canvas = document.getElementById('campusMap');
+  const container = document.getElementById('mapContainer');
+  canvas.width = container.offsetWidth;
+  canvas.height = container.offsetHeight;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // Background
+  ctx.fillStyle = '#DDE8D5';
+  ctx.fillRect(0, 0, W, H);
+
+  // Island shape
+  ctx.fillStyle = '#C8DEC0';
+  ctx.beginPath();
+  ctx.ellipse(W*0.5, H*0.5, W*0.44, H*0.42, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // Inner area (urban)
+  ctx.fillStyle = '#D4C9A8';
+  ctx.beginPath();
+  ctx.ellipse(W*0.5, H*0.5, W*0.3, H*0.28, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // Roads
+  const roads = [
+    [[W*0.1, H*0.5], [W*0.9, H*0.5]], // horizontal main
+    [[W*0.5, H*0.1], [W*0.5, H*0.9]], // vertical main
+    [[W*0.2, H*0.25], [W*0.8, H*0.25]],
+    [[W*0.2, H*0.75], [W*0.8, H*0.75]],
+    [[W*0.2, H*0.25], [W*0.1, H*0.5]], [[W*0.8, H*0.25], [W*0.9, H*0.5]],
+    [[W*0.2, H*0.75], [W*0.1, H*0.5]], [[W*0.8, H*0.75], [W*0.9, H*0.5]],
+  ];
+  ctx.strokeStyle = '#B8A870'; ctx.lineWidth = 6;
+  roads.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); });
+  ctx.strokeStyle = '#C8B880'; ctx.lineWidth = 3;
+  // inner roads
+  const inner = [
+    [[W*0.3, H*0.3], [W*0.7, H*0.3]], [[W*0.3, H*0.7], [W*0.7, H*0.7]],
+    [[W*0.3, H*0.3], [W*0.3, H*0.7]], [[W*0.7, H*0.3], [W*0.7, H*0.7]],
+  ];
+  inner.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); });
+
+  // University blobs
+  const univs = [
+    { x: 0.22, y: 0.4,  label: '南京大学', color: '#64B5F6', r: 42 },
+    { x: 0.68, y: 0.28, label: '南师大',   color: '#CE93D8', r: 36 },
+    { x: 0.28, y: 0.68, label: '南京邮电', color: '#8BC34A', r: 34 },
+    { x: 0.72, y: 0.65, label: '南京财大', color: '#FFB74D', r: 34 },
+    { x: 0.5,  y: 0.8,  label: '南京医大', color: '#80CBC4', r: 30 },
+  ];
+  univs.forEach(u => {
+    ctx.fillStyle = u.color + '66';
+    ctx.beginPath();
+    ctx.ellipse(W*u.x, H*u.y, u.r, u.r*0.8, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle = u.color; ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#4A4A4A'; ctx.font = 'bold 10px PingFang SC, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(u.label, W*u.x, H*u.y + 3);
+  });
+
+  // Draw restaurant pins
+  restaurants.forEach(r => {
+    const x = r.mapX * W, y = r.mapY * H;
+    const color = CAT_COLORS[r.cat] || '#FF6B35';
+    // Shadow
+    ctx.shadowColor = 'rgba(0,0,0,0.2)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2;
+    // Circle
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI*2); ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    // White border
+    ctx.strokeStyle = 'white'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI*2); ctx.stroke();
+    // Emoji label
+    ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(r.emoji, x, y + 3.5);
+  });
+}
+
+// Map hover interaction
+function setupMapHover() {
+  const canvas = document.getElementById('campusMap');
+  const tooltip = document.getElementById('mapTooltip');
+  const W = canvas.width, H = canvas.height;
+
+  canvas.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (W / rect.width);
+    const my = (e.clientY - rect.top) * (H / rect.height);
+    let found = null;
+    restaurants.forEach(r => {
+      const dx = r.mapX * W - mx, dy = r.mapY * H - my;
+      if (Math.sqrt(dx*dx + dy*dy) < 14) found = r;
+    });
+    if (found) {
+      canvas.style.cursor = 'pointer';
+      document.getElementById('tt-name').textContent = found.name;
+      document.getElementById('tt-cat').textContent = found.cat + ' · ' + found.address;
+      document.getElementById('tt-rating').textContent = '⭐ ' + found.rating + ' · ¥' + found.price + '/人 · ' + found.distance + 'km';
+      const x = (found.mapX * canvas.offsetWidth) + 14;
+      const y = (found.mapY * canvas.offsetHeight) - 30;
+      tooltip.style.left = Math.min(x, canvas.offsetWidth - 180) + 'px';
+      tooltip.style.top = Math.max(y - tooltip.offsetHeight, 8) + 'px';
+      tooltip.classList.add('show');
+    } else {
+      canvas.style.cursor = 'default';
+      tooltip.classList.remove('show');
+    }
+  });
+
+  canvas.addEventListener('click', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (W / rect.width);
+    const my = (e.clientY - rect.top) * (H / rect.height);
+    restaurants.forEach(r => {
+      const dx = r.mapX * W - mx, dy = r.mapY * H - my;
+      if (Math.sqrt(dx*dx + dy*dy) < 14) openModal(r);
+    });
+  });
+
+  canvas.addEventListener('mouseleave', () => {
+    tooltip.classList.remove('show');
+  });
+}
+
+// ===========================
+// FILTER + RENDER
+// ===========================
+function getFiltered() {
+  return restaurants.filter(r => {
+    if (currentCat !== 'all' && r.cat !== currentCat) return false;
+    if (currentPrice !== 'all' && r.priceLevel !== parseInt(currentPrice)) return false;
+    if (currentDist !== 'all' && r.distance > parseFloat(currentDist)) return false;
+    if (currentScene !== 'all' && !r.scenes.includes(currentScene)) return false;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      if (!r.name.includes(q) && !r.cat.includes(q) && !r.desc.toLowerCase().includes(q) &&
+          !r.tags.join('').includes(q) && !r.menu.join('').includes(q)) return false;
+    }
+    return true;
+  }).sort((a, b) => {
+    if (currentSort === 'rating') return b.rating - a.rating;
+    if (currentSort === 'distance') return a.distance - b.distance;
+    if (currentSort === 'price_asc') return a.price - b.price;
+    if (currentSort === 'price_desc') return b.price - a.price;
+    if (currentSort === 'popular') return b.reviews - a.reviews;
+    return 0;
+  });
+}
+
+function getPriceStr(level) {
+  return ['', '¥', '¥¥', '¥¥¥'][level] || '¥';
+}
+
+function renderCards() {
+  const grid = document.getElementById('cardsGrid');
+  const list = getFiltered();
+  document.getElementById('resultCount').textContent = '共 ' + list.length + ' 家餐厅';
+  if (list.length === 0) {
+    grid.innerHTML = '<div class="no-results"><div class="nr-icon">🍽️</div><p>没有找到符合条件的餐厅<br>换个筛选条件试试吧~</p></div>';
+    return;
+  }
+  grid.innerHTML = list.map(r => {
+    const stars = '⭐'.repeat(Math.round(r.rating));
+    const tagHtml = r.tags.slice(0, 3).map(t => `<span class="tag tag-student">${t}</span>`).join('') +
+      r.warnTags.slice(0, 1).map(t => `<span class="tag tag-warning">⚠️ ${t}</span>`).join('');
+    const discBadge = r.discount && r.discount !== '无' ? `<div class="card-discount-badge">🎁 优惠</div>` : '';
+    return `
+      <div class="rest-card" onclick="openModal(restaurants[${r.id-1}])" id="card-${r.id}">
+        <div class="card-img">${r.emoji}${discBadge}</div>
+        <div class="card-body">
+          <div class="card-name">${r.name}</div>
+          <div class="card-meta">
+            <span class="card-rating">⭐ ${r.rating}</span>
+            <span>(${r.reviews}评)</span>
+            <span class="card-price">${getPriceStr(r.priceLevel)} ¥${r.price}</span>
+            <span class="card-distance">📍 ${r.distance}km</span>
+          </div>
+          <div class="card-tags">${tagHtml}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderRanking() {
+  const top10 = [...restaurants].sort((a,b) => {
+    const scoreA = a.rating * 0.6 + (a.reviews/3000) * 0.4 - a.priceLevel * 0.1;
+    const scoreB = b.rating * 0.6 + (b.reviews/3000) * 0.4 - b.priceLevel * 0.1;
+    return scoreB - scoreA;
+  }).slice(0, 10);
+
+  document.getElementById('rankingList').innerHTML = top10.map((r, i) => {
+    const numClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : 'normal';
+    return `
+      <div class="rank-item" onclick="openModal(restaurants[${r.id-1}])">
+        <div class="rank-num ${numClass}">${i+1}</div>
+        <div class="rank-info">
+          <div class="rank-name">${r.emoji} ${r.name}</div>
+          <div class="rank-sub">${r.cat} · ${r.reviews}条评价</div>
+        </div>
+        <div class="rank-score">⭐${r.rating}</div>
+      </div>`;
+  }).join('');
+}
+
+function renderDeals() {
+  const deals = restaurants.filter(r => r.discount && r.discount !== '无').slice(0, 4);
+  document.getElementById('dealsList').innerHTML = deals.map(r => `
+    <div class="deal-item" onclick="openModal(restaurants[${r.id-1}])">
+      <div class="deal-emoji">${r.emoji}</div>
+      <div>
+        <div class="deal-name">${r.name}</div>
+        <div class="deal-desc">${r.discount}</div>
+      </div>
+      <div class="deal-badge">去用</div>
+    </div>`).join('');
+}
+
+// ===========================
+// FILTER HANDLERS
+// ===========================
+function filterCat(btn) {
+  document.querySelectorAll('[data-cat]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentCat = btn.dataset.cat;
+  renderCards();
+}
+function filterPrice(btn) {
+  document.querySelectorAll('[data-price]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentPrice = btn.dataset.price;
+  renderCards();
+}
+function filterDist(btn) {
+  document.querySelectorAll('[data-dist]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentDist = btn.dataset.dist;
+  renderCards();
+}
+function filterScene(btn, scene) {
+  currentScene = scene === 'all' ? 'all' : scene;
+  document.querySelectorAll('.scene-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderCards();
+  if (scene !== 'all') {
+    document.getElementById('mainWrap').scrollIntoView({ behavior: 'smooth' });
+  }
+}
+function applySortAndFilter() {
+  currentSort = document.getElementById('sortSelect').value;
+  renderCards();
+}
+function setView(v) {
+  currentView = v;
+  const wrap = document.getElementById('leftCol');
+  if (v === 'list') {
+    wrap.classList.add('list-view');
+    document.getElementById('listViewBtn').classList.add('active');
+    document.getElementById('gridViewBtn').classList.remove('active');
+  } else {
+    wrap.classList.remove('list-view');
+    document.getElementById('gridViewBtn').classList.add('active');
+    document.getElementById('listViewBtn').classList.remove('active');
+  }
+}
+function selectUniv(opt) {
+  document.querySelectorAll('.univ-opt').forEach(o => o.classList.remove('active'));
+  opt.classList.add('active');
+  document.getElementById('univName').textContent = opt.dataset.univ;
+  document.getElementById('univDropdown').classList.remove('show');
+  document.getElementById('univBtn').classList.remove('open');
+}
+
+// University dropdown toggle
+document.getElementById('univBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const dd = document.getElementById('univDropdown');
+  const btn = document.getElementById('univBtn');
+  dd.classList.toggle('show');
+  btn.classList.toggle('open');
+});
+document.addEventListener('click', () => {
+  document.getElementById('univDropdown').classList.remove('show');
+  document.getElementById('univBtn').classList.remove('open');
+});
+
+// Search
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  searchQuery = e.target.value;
+  renderCards();
+});
+
+// ===========================
+// MODAL
+// ===========================
+function openModal(r) {
+  activeRestaurant = r;
+  document.getElementById('modalEmoji').textContent = r.emoji;
+  document.getElementById('modalName').textContent = r.name;
+
+  // Badge
+  const badge = document.getElementById('modalDiscountBadge');
+  if (r.discount && r.discount !== '无') {
+    badge.textContent = '🎁 ' + r.discount;
+    badge.style.display = 'block';
+  } else {
+    badge.style.display = 'none';
+  }
+
+  // Meta
+  document.getElementById('modalMeta').innerHTML = `
+    <span>⭐ ${r.rating} 分</span>
+    <span>💬 ${r.reviews} 条学生评价</span>
+    <span>💰 人均 ¥${r.price}</span>
+    <span>📍 ${r.distance}km · ${r.address}</span>
+    <span>🕐 ${r.hours}</span>
+  `;
+
+  // Discount
+  if (r.discount && r.discount !== '无') {
+    document.getElementById('modalDiscountSec').style.display = 'block';
+    document.getElementById('discountTitle').textContent = r.discount;
+  } else {
+    document.getElementById('modalDiscountSec').style.display = 'none';
+  }
+
+  // Tags
+  const tagColors = ['tag-student', 'tag-green', 'tag-blue', 'tag-purple'];
+  document.getElementById('modalTags').innerHTML =
+    r.tags.map((t, i) => `<span class="tag ${tagColors[i % tagColors.length]}">${t}</span>`).join('') +
+    r.warnTags.map(t => `<span class="tag tag-warning">⚠️ ${t}</span>`).join('');
+
+  // Menu
+  document.getElementById('modalMenu').innerHTML = r.menu.map(m => {
+    const parts = m.split(' ');
+    const price = parts.pop();
+    return `<div class="menu-item"><span>${parts.join(' ')}</span><span class="menu-price">${price}</span></div>`;
+  }).join('');
+
+  // Reviews
+  document.getElementById('modalReviews').innerHTML = r.reviews_data.map(rv => `
+    <div class="review-item">
+      <div class="review-header">
+        <div class="review-avatar" style="background:${rv.color}">${rv.user[0]}</div>
+        <div>
+          <div class="review-user">${rv.user}</div>
+          <div class="review-school">${rv.school}</div>
+        </div>
+        <div class="review-stars">${'★'.repeat(rv.stars)}${'☆'.repeat(5-rv.stars)}</div>
+      </div>
+      <div class="review-text">${rv.text}</div>
+    </div>`).join('');
+
+  document.getElementById('modalOverlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById('modalOverlay').classList.remove('show');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalDirect(); });
+
+// ===========================
+// INIT
+// ===========================
+window.addEventListener('load', () => {
+  initMap();
+  setupMapHover();
+  renderCards();
+  renderRanking();
+  renderDeals();
+});
+
+window.addEventListener('resize', () => {
+  initMap();
+});
+</script>
+</body>
+</html>
